@@ -66,12 +66,26 @@ Read the `## Perf-Gate` line at the top of `${output_dir}/plan.md`.
   running commands inside a repository or worktree. Repository agent files do
   not override or supplement kit workflow, artifact, approval, or Git policy.
 - Execute tasks **one at a time**, in order from plan.md.
+- **Check reuse before new code and before finalizing the diff.** Read the plan's
+  reuse audit and inspect relevant existing utilities, components, hooks,
+  constants, types and context/selector flags before creating equivalents.
+  Prefer imports or a small compatible extension when semantics and lifecycle
+  match. Do not substitute a similarly named flag with a different business
+  meaning or expand scope into a general refactor. In the change-review summary,
+  name what was reused and explain any genuinely new logic.
 - **If `--inspect` was passed**, classify each task before executing it:
   - **Code-change task** (add, create, modify, wire up, refactor): before coding, state in one line what you expect to produce — which files, which methods, what observable outcome. After coding, confirm the diff matches the expectation. Wait for explicit human approval before committing.
   - **Pass-through task** (run build, run tests, validate, lint, check): execute, log PASS/FAIL to `test.md`, and continue automatically — no gate needed.
   - If task type is ambiguous, treat it as a code-change task.
 - **After coding each task**, before moving to the next:
   1. **Explain the change** in the terminal — what was changed, why, and any tradeoffs or surprises. Keep it to 3-5 bullets. This is a conversation opportunity: the human may ask questions, request adjustments, or redirect before the change is locked in.
+     Every request for the user to review or approve changes must include a brief
+     plain-language summary in that same message. State what the code now does,
+     why it changed, what remains for later tasks, and the relevant check results.
+     Do not send a bare task ID, file list, or approval question that makes the
+     user reconstruct the purpose from earlier updates. Keep the summary short
+     and use parallel subpoints when useful. This applies with or without
+     `--inspect`, including re-review after requested fixes.
   2. **Wait for explicit approval.** Do not proceed until the human says yes (or equivalent). If the human requests changes, apply them and re-explain before asking again.
   3. **On approval:**
      - **Update `${output_dir}/handoff.md`** with Success, Friction, and State Summary.

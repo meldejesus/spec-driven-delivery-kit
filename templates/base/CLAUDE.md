@@ -6,10 +6,13 @@ Project instructions for Claude Code. This file is read automatically at the sta
 
 ## Writing Style
 
-For workflow artifacts, also follow
-[Workflow Writing](.github/copilot-instructions.md#workflow-writing). Apply the
-style guide during drafting and check clarity and technical accuracy before
-saving, while preserving each artifact's required structure and evidence.
+Follow [the shared writing rules in AGENTS.md](AGENTS.md#writing-style) for
+all major Markdown review documents, including contracts and plans. Read the
+workspace style guide or shared writing skill, apply it during the first draft,
+and edit the prose before saving. Use parallel subpoints when they help the
+reader compare actions, decisions or checks. Preserve technical requirements
+and approval boundaries. These requirements do not depend on loading
+`copilot-instructions.md`.
 
 ## Project Commands
 

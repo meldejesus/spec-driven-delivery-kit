@@ -45,6 +45,19 @@ guide when one is provided. Otherwise, use
 plans, codebase scans, handoffs, test/evidence notes, reviews, pull requests,
 spike findings, and closeout documents.
 
+Apply the guide as each major Markdown review document is first written, not
+only when the user asks for cleanup. This includes substantial proposals and
+decision documents as well as workflow artifacts. Before the first save, read
+through the actual draft using the guide's editing checklist and rewrite dense
+sentences, overloaded task paragraphs and repeated caveats. State shared rules
+once; move detailed source/code notes to the linked evidence or scan. A note
+saying the guide was read is not evidence that the prose follows it.
+
+Use parallel labeled subpoints when a review section combines several actions,
+decisions, checks or questions. Keep comparable items in the same order and
+use one action or claim per subpoint. Apply this beyond plans; keep short,
+connected explanations as prose when lists would add clutter.
+
 Write so the user can review the document and an agent can act on it:
 
 - Lead with the problem, intended behavior, or current state. Explain what

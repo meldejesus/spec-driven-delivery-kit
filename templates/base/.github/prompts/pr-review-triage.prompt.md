@@ -82,7 +82,7 @@ Things you don't know that could change how findings are classified. These becom
 - Provide next command:
   ```
   @Reviewer
-  #read .github/prompts/pr-review.prompt.md
+  #read .github/prompts/peer-review.prompt.md
 
   pr_url=${pr_url}
   ticket=${ticket}
