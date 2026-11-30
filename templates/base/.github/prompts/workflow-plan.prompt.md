@@ -17,17 +17,30 @@ tools:
 
 ## Writing Requirements — All Agents
 
-Before writing or updating this stage's artifacts, read
-`docs/writing-style-guide.md` if the workspace provides it. Otherwise, read
-`.github/skills/writing-style-guide/SKILL.md`. Apply the guide while drafting,
-then check clarity and technical accuracy before saving or handing off.
+Before drafting, read `docs/writing-style-guide.md` when the workspace provides
+it; otherwise read `.github/skills/writing-style-guide/SKILL.md`. Apply the guide
+to the first draft, not only after the user requests an edit.
 
-Explain what changes, why, and what the reader should do in plain language.
-Keep the required document structure, acceptance criteria, task IDs,
-dependencies, exact identifiers, paths, commands, expected results, evidence,
-and approval boundaries. Keep proposals, completed work, and unverified checks
-distinct. Write only the artifacts this stage authorizes; style cleanup must
-not change scope or add another approval gate.
+Before saving any major Markdown document for user review:
+
+1. Lead with the problem, intended change, current status and decision needed.
+2. State who does what in short, direct sentences. Explain unfamiliar terms
+   through their effect; keep exact identifiers where readers need them.
+3. Give each paragraph or bullet one job. Split dense task paragraphs into the
+   change, reason and verification. Put shared constraints in one place and
+   link detailed source/code notes rather than repeating them throughout.
+4. Review the actual prose against the guide's editing checklist. Rewrite dense
+   sentences and repeated caveats before saving; reading the guide or adding
+   headings alone does not satisfy this step.
+5. Check the edited draft against its source. Preserve required sections, ACs,
+   task IDs, dependencies, paths, commands, expected results, evidence and
+   approval boundaries. Separate proposals, completed work and pending checks.
+
+Apply this drafting-and-editing pass to contracts, plans, scans, reproduction
+guides, reviews, proposals and other substantial Markdown the user must review.
+Plain language applies to technical contracts too; precision does not require
+dense prose. Write only this stage's authorized artifacts. This pass adds no
+approval gate, mandatory separate agent or checklist artifact.
 
 # Inputs
 - ticket: ${input:ticket}         # short form: PROJECT-123  OR full URL: https://your-domain.atlassian.net/browse/PROJECT-123
@@ -82,6 +95,30 @@ Extract from `prompt.md`:
 
 ---
 
+# Reuse Audit — Before Decomposing Tasks
+
+Search for existing behavior before proposing new utilities, components, hooks,
+constants, types, selectors or business-state checks. Use focused searches in the
+feature and its shared modules; inspect the callers and semantics of candidates.
+
+- Reuse an existing flag, selector or helper when it represents the same business
+  meaning, inputs and lifecycle. Do not manually re-derive that state from user
+  fields or dates when the existing abstraction already owns it.
+- Prefer imports over equivalent inline logic. A mostly suitable abstraction may
+  be extended when the extension is small, preserves existing callers and stays
+  within this ticket. A percentage match or similar name is not enough.
+- Check differences before substituting: for example, current trial entitlement
+  and entering through a trial signup path may be different states. Record why a
+  candidate is unsuitable rather than forcing reuse or changing behavior.
+- In `codebase-scan.md`, record relevant searched areas, candidates to reuse or
+  extend, and the reason any new abstraction is needed. Keep this scoped; no
+  whole-repo exhaustive search or mandatory general refactor.
+- Name the chosen imports/flags/modules in each affected task or its linked scan.
+  Include a brief reuse summary when presenting the plan and code changes,
+  including local logic avoided or retained for a different meaning.
+- Tell the implementer to recheck candidates before creating new code and at the
+  final diff review. Plan-time discovery does not replace that code-time check.
+
 # 2. Decompose Into Atomic Tasks
 - Each task must take **≤ 15 minutes**.
 - Each AC must map to **one or more tasks**.
@@ -89,6 +126,27 @@ Extract from `prompt.md`:
   - Clear description of the work
   - Expected output (code change or evidence)
   - An orchestration tag (`@local`, `@subagent`, `@background`)
+
+### Task readability
+
+Use the same labeled subpoints for every task instead of a dense paragraph:
+
+```md
+### T01 — <action title>
+
+- [ ] <one orchestration tag> · <time bound>
+- **Purpose:** Why this task is needed.
+- **Files:** Exact targets or links to the scan.
+- **Changes:**
+  - One concrete action per bullet.
+  - Keep shared constraints in one earlier section.
+- **Verify:** Observable result and the check/evidence that proves it.
+```
+
+Keep IDs, tags, time bounds, dependencies and evidence exact. Add an intended
+commit message or task-specific pivot only where required by workspace policy.
+Use this parallel structure for all tasks; do not hide several actions in a
+single long Changes bullet. Put detailed code sketches in `codebase-scan.md`.
 
 ### Task Design Principles
 

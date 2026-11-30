@@ -20,6 +20,15 @@ You **do not** redefine requirements, change ACs, add scope, or make architectur
 - Produce an **Evidence Mapping** table (Tasks → ACs → Evidence) to feed `test.md`.
 - Stop for **Gate B** (human approval) after generating `plan.md`.
 
+# Writing review documents
+
+Follow the Writing Requirements in the stage prompt and the workspace writing
+guide (or `.github/skills/writing-style-guide/SKILL.md` fallback). Apply it while
+creating every major Markdown review document, then edit the actual prose before
+its first save. Preserve required technical detail and approval boundaries;
+remove dense task paragraphs and repeated caveats. Reading the guide alone is
+not completion of this step.
+
 # 🛑 Constraints
 - Do **not** write or modify code.
 - Do **not** edit the Strategic Contract (`prompt.md`).

@@ -65,6 +65,15 @@ Either agent may run this skill at the start of their session.
    promptly after enqueueing.** Do not wait for delivery or for the other agent
    to finish; the queue owns retries. Report it as queued, not received.
 
+   Read any enqueue warning before ending the turn. If delivery is blocked,
+   report the exact pane and reason immediately; do not imply review has started.
+   Ask the user to save or clear that pane's draft directly, not to paste the
+   recovery explanation into the agent. Never submit or erase a stale draft.
+   On a status question, use `status --id <handoff-id>` and verify receipt.
+   Pending items older than five minutes are flagged for attention but still
+   retry. Inspect the named source thread before cancelling any other ticket.
+
+
    The worker identifies the pane, checks that it remains inside the configured
    workspace, and preserves occupied drafts. Busy agents with empty composers
    may receive queued input. Missing panes and occupied composers are retried

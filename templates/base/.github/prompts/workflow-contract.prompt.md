@@ -13,17 +13,40 @@ auto-read:
 
 ## Writing Requirements — All Agents
 
-Before writing or updating this stage's artifacts, read
-`docs/writing-style-guide.md` if the workspace provides it. Otherwise, read
-`.github/skills/writing-style-guide/SKILL.md`. Apply the guide while drafting,
-then check clarity and technical accuracy before saving or handing off.
+Before drafting, read `docs/writing-style-guide.md` when the workspace provides
+it; otherwise read `.github/skills/writing-style-guide/SKILL.md`. Apply the guide
+to the first draft, not only after the user requests an edit.
 
-Explain what changes, why, and what the reader should do in plain language.
-Keep the required document structure, acceptance criteria, task IDs,
-dependencies, exact identifiers, paths, commands, expected results, evidence,
-and approval boundaries. Keep proposals, completed work, and unverified checks
-distinct. Write only the artifacts this stage authorizes; style cleanup must
-not change scope or add another approval gate.
+Before saving any major Markdown document for user review:
+
+1. Lead with the problem, intended change, current status and decision needed.
+2. State who does what in short, direct sentences. Explain unfamiliar terms
+   through their effect; keep exact identifiers where readers need them.
+3. Give each paragraph or bullet one job. Split dense task paragraphs into the
+   change, reason and verification. Put shared constraints in one place and
+   link detailed source/code notes rather than repeating them throughout.
+4. Review the actual prose against the guide's editing checklist. Rewrite dense
+   sentences and repeated caveats before saving; reading the guide or adding
+   headings alone does not satisfy this step.
+5. Check the edited draft against its source. Preserve required sections, ACs,
+   task IDs, dependencies, paths, commands, expected results, evidence and
+   approval boundaries. Separate proposals, completed work and pending checks.
+
+Apply this drafting-and-editing pass to contracts, plans, scans, reproduction
+guides, reviews, proposals and other substantial Markdown the user must review.
+Plain language applies to technical contracts too; precision does not require
+dense prose. Write only this stage's authorized artifacts. This pass adds no
+approval gate, mandatory separate agent or checklist artifact.
+
+### Contract readability
+
+Follow the shared writing rules in `AGENTS.md` and the writing guide directly;
+these requirements apply to Claude, Codex and Copilot alike. Use parallel
+subpoints when scope, risks, decisions or open questions combine several ideas.
+For example, keep Recommendation, Reason and Confirmation needed in the same
+order across comparable decisions. Preserve EARS ACs and their evidence links;
+use a table or labeled subpoints rather than compressing requirements into dense
+paragraphs. Keep short context explanations as prose when that is clearer.
 
 # Inputs
 - ticket: ${input:ticket}         # short form: PROJECT-123  OR full URL: https://your-domain.atlassian.net/browse/PROJECT-123
@@ -231,10 +254,11 @@ Create a detailed, step-by-step guide for reproducing the issue.
 
 **Purpose:** This becomes the acceptance test reference for QA and validation — reproducible by any team member without domain knowledge.
 
-Style boundary:
-- Apply the plain, scan-friendly style only to `reproduce.md`.
-- Keep `prompt.md` in the highly specific Strategic Contract style. It must preserve AC traceability, NFRs, risks, constraints, and evidence strategy.
-- Do not simplify or colloquialize contract-oriented sections just because `reproduce.md` is human-facing.
+Style and precision:
+- Apply the writing guide to both `prompt.md` and `reproduce.md` on their first
+  draft. The contract must be as readable as the QA guide.
+- Preserve the contract's AC traceability, NFRs, risks, constraints and evidence
+  strategy. Explain them directly; do not substitute a summary for required detail.
 
 ---
 

@@ -125,15 +125,26 @@ Copilot.
 
 ## Writing style
 
-Before writing or revising documentation, explanations, ticket comments, or
-message drafts, read and follow [docs/writing-style-guide.md](docs/writing-style-guide.md).
-Use short subjects, direct verbs, and enough context for a reader new to the
-system. Follow any user-requested format or required document template.
+Before drafting or revising a major Markdown document for user review, read
+`docs/writing-style-guide.md` when present; otherwise use
+[the shared writing skill](.github/skills/writing-style-guide/SKILL.md). These
+rules apply to every agent, including Claude, Codex and Copilot.
 
-For workflow artifacts, also follow
-[Workflow Writing](.github/copilot-instructions.md#workflow-writing). Apply the
-style guide during drafting and check clarity and technical accuracy before
-saving, while preserving each artifact's required structure and evidence.
+Apply the guide during the first draft, then edit the actual prose before the
+first save or handoff. Reading the guide alone is not enough. Lead with the
+problem, change and decision needed; use short subjects and direct verbs.
+
+Use parallel subpoints when a section combines several actions, decisions,
+checks or questions. Keep comparable items in the same order with one action
+or claim per point. Tasks use Purpose, Files, Changes and Verify; decision
+sections can use Recommendation, Reason and Confirmation needed. Keep short
+explanations as prose when a list would add clutter.
+
+Preserve required structure, ACs, task IDs, dependencies, exact paths/commands,
+evidence, uncertainty and approval boundaries. State shared constraints once
+and link detailed source/code notes. Apply this to contracts, plans, scans,
+reviews, proposals and other substantial Markdown the user must review. The
+Contract and Plan stage prompts must enforce the same first-draft check.
 
 ## Workflow Commands
 
@@ -147,7 +158,7 @@ Short commands for every workflow stage. Claude Code resolves these via `CLAUDE.
 | `run review` | Reviewer | `workflow-review.prompt.md` |
 | `run closeout` | Architect | `workflow-closeout.prompt.md` |
 | `run sonar pr_number=<N>` | Reviewer | `workflow-sonar.prompt.md` |
-| `run peer-review pr_url=<URL>` | Reviewer | `pr-review.prompt.md` |
+| `run peer-review pr_url=<URL>` | Reviewer | `peer-review.prompt.md` |
 | `run independent-review artifact=<contract\|plan\|diff\|doc>` | Reviewer | `independent-review.prompt.md` |
 | `run spike-contract ticket=<ID>` | Architect | `spike-contract.prompt.md` |
 | `run spike-investigate` | Spike-Investigator | `spike-investigate.prompt.md` |
@@ -225,13 +236,13 @@ Reviews a contract, plan, task-batch diff or doc before Gate D, ideally from a d
 | ------------------------------- | -------------------------------------------------------------------------------------------------- |
 | `independent-review.prompt.md`  | Reviews one artifact against its requirements under the review guardrails, with deep and light areas and a two-round cap. |
 
-### `pr-review-*` — Reviewing someone else's PR
+### `peer-review` and `pr-review-triage` — Reviewing someone else's PR
 Used to review a teammate's PR from a GitHub URL. See `.github/how-to/howToUse.md` (Peer Review section).
 
 | Prompt                       | What it does                                                                                                  |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `pr-review-triage.prompt.md` | Fetches PR file list + ticket ACs. Produces risk table and context summary. Optional gate before full review. |
-| `pr-review.prompt.md`        | Full multi-stage review: context + testing guide → code review + separate author comments → verdict.         |
+| `peer-review.prompt.md`      | Full multi-stage review: context + testing guide → code review + separate author comments → verdict.         |
 
 ### `ticket-refinement` — Backlog ticket refinement
 
@@ -313,7 +324,7 @@ standard ticket workflow, spike workflow, backlog clarification, split/merge, or
 ```
 @Reviewer → pr-review-triage   (optional, for large PRs)
     ↓ confirm scope
-@Reviewer → pr-review
+@Reviewer → peer-review
     ↓ (you go test while code review runs)
 → separate author comments for top findings
 → report results → verdict
@@ -376,7 +387,7 @@ Skills are self-contained tools invoked by name — no prompt file or agent pref
 | `copilot-chat-cleanup` | Remove old VS Code Copilot chat threads (dry-run first, confirm before delete) | `use the copilot-chat-cleanup skill` |
 
 > Skills in `.github/skills/` are loaded by the CLI from that directory. `sonar-check` and `copilot-chat-cleanup` are built-in project skills.
-> `sonar-check` and `tailwind-check` run automatically inside `workflow-review` and `pr-review` — invoke them standalone only for one-off audits.
+> `sonar-check` and `tailwind-check` run automatically inside `workflow-review` and `peer-review` — invoke them standalone only for one-off audits.
 
 ---
 
