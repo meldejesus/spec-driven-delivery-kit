@@ -1,4 +1,6 @@
 import contextlib
+import io
+import json
 import sys
 sys.dont_write_bytecode = True
 
@@ -87,6 +89,35 @@ class RelayTests(unittest.TestCase):
         with self.db:
             self.db.execute('UPDATE handoffs SET due=0')
         relay.tick(self.db, self.root)
+
+    def test_enqueue_warns_about_draft_without_reading_it_aloud(self):
+        self.fake.draft = 'private unsent text'
+        args = relay.parser().parse_args([
+            '--workspace', str(self.root), 'enqueue', '--thread', 'thread.md',
+            '--entry', 'Codex (Writer) — check', '--role', 'Reviewer', '--no-start'])
+        output, errors = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(output), contextlib.redirect_stderr(errors):
+            relay.execute(args, self.db, self.root)
+        self.assertEqual(output.getvalue().strip(), self.identifier)
+        self.assertIn('NOT DELIVERED', errors.getvalue())
+        self.assertIn('check:agents.2', errors.getvalue())
+        self.assertNotIn(self.fake.draft, errors.getvalue())
+        self.assertEqual(self.fake.sends, [])
+
+    def test_status_identifies_overdue_pending_ticket_and_recovery(self):
+        with self.db:
+            self.db.execute("UPDATE handoffs SET created=0, reason='Composer occupied; draft preserved'")
+        args = relay.parser().parse_args([
+            '--workspace', str(self.root), 'status', '--id', self.identifier])
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            relay.execute(args, self.db, self.root)
+        item, = json.loads(output.getvalue())
+        self.assertEqual(item['thread'], str(self.thread))
+        self.assertTrue(item['attention_required'])
+        self.assertIn('Clear', item['recovery'])
+        self.assertEqual(self.row()['state'], 'pending')
+        self.assertEqual(self.fake.sends, [])
 
     def test_duplicate_enqueue_and_persistence(self):
         again = relay.enqueue(self.db, self.root, 'thread.md',

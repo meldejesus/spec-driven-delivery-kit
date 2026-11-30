@@ -325,6 +325,41 @@ def acknowledge(db, identifier):
                    (time.time(), identifier))
 
 
+def warn_if_blocked(db, root, identifier):
+    """Read-only preflight; delivery stays with the single locked worker."""
+    row = db.execute('SELECT * FROM handoffs WHERE id=?', (identifier,)).fetchone()
+    if row['state'] != 'pending':
+        return
+    try:
+        info, screen = inspect_target(root, row)
+        if not agent_session(info, screen, row['agent']):
+            reason = 'Expected agent UI not recognized'
+        elif composer(screen, row['agent']) != '':
+            reason = 'Composer occupied; draft preserved'
+        else:
+            return
+    except (ValueError, OSError, subprocess.SubprocessError):
+        reason = 'Target unavailable'
+    print(f"WARNING: HANDOFF NOT DELIVERED to {row['target']}: {reason}. "
+          f"Inspect this pane. Status: {identifier}. No draft was changed.", file=sys.stderr)
+
+
+def status_item(row):
+    item = dict(row)
+    age = max(0, int(time.time() - item.pop('created')))
+    item['age_seconds'] = age
+    item['attention_required'] = (item['state'] == 'needs_attention' or
+                                  (item['state'] == 'pending' and age >= 300))
+    item['recovery'] = ''
+    if item['state'] == 'pending':
+        item['recovery'] = ('Inspect the configured pane. Clear or save its draft yourself; '
+                            'do not submit stale instructions. Automatic retries continue. '
+                            'Do not resend or cancel another ticket without checking its thread.')
+    elif item['state'] == 'needs_attention':
+        item['recovery'] = 'Inspect the pane and source thread; confirm receipt before cancelling or replacing.'
+    return item
+
+
 def parser():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--workspace', required=True)
@@ -336,7 +371,8 @@ def parser():
     enq.add_argument('--no-start', action='store_true', help=argparse.SUPPRESS)
     sub.add_parser('start')
     sub.add_parser('stop')
-    sub.add_parser('status')
+    status = sub.add_parser('status')
+    status.add_argument('--id', help='Show only this handoff')
     work = sub.add_parser('worker')
     work.add_argument('--once', action='store_true')
     for name in ('ack', 'cancel'):
@@ -348,6 +384,7 @@ def parser():
 def execute(args, db, root):
     if args.command == 'enqueue':
         identifier = enqueue(db, root, args.thread, args.entry, args.role)
+        warn_if_blocked(db, root, identifier)
         if not args.no_start:
             start(db, root)
         print(identifier)
@@ -367,8 +404,13 @@ def execute(args, db, root):
             raise ValueError('Only pending or needs_attention messages can be cancelled; this cannot unsend input')
         update(db, args.id, 'cancelled', 'Cancelled explicitly by operator')
     elif args.command == 'status':
-        rows = db.execute('SELECT id,role,target,state,reason,attempts FROM handoffs ORDER BY created').fetchall()
-        print(json.dumps([dict(row) for row in rows], indent=2))
+        query = 'SELECT id,thread,entry,role,target,state,reason,attempts,created FROM handoffs'
+        params = ()
+        if args.id:
+            query += ' WHERE id=?'
+            params = (args.id,)
+        rows = db.execute(query + ' ORDER BY created', params).fetchall()
+        print(json.dumps([status_item(row) for row in rows], indent=2))
 
 
 def main():
