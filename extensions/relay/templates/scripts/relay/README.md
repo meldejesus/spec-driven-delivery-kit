@@ -20,7 +20,10 @@ python3 scripts/relay/relay.py --workspace /path/to/workspace enqueue \
   --entry '## Codex (Writer) — YYYY-MM-DD HH:MM' --role Reviewer
 ```
 
-The helper returns a stable ID and starts a detached worker. End the sending
+The helper returns a stable ID and starts a detached worker. It also warns
+when a read-only preflight detects an occupied input or unavailable target.
+A returned ID means queued, not delivered; only a recipient receipt confirms
+that the agent received the request. End the sending
 agent turn promptly. Repeating the same command returns the same ID without
 adding another message. Only the latest entry can be enqueued. Changing that
 entry changes its identity; do not edit an already queued source entry.
@@ -49,6 +52,7 @@ for a handoff ID already handled. Queue any return handoff using the same helper
 
 ```bash
 python3 scripts/relay/relay.py --workspace /path/to/workspace status
+python3 scripts/relay/relay.py --workspace /path/to/workspace status --id HANDOFF_ID
 python3 scripts/relay/relay.py --workspace /path/to/workspace start
 python3 scripts/relay/relay.py --workspace /path/to/workspace stop
 ```
@@ -61,6 +65,19 @@ python3 scripts/relay/relay.py --workspace /path/to/workspace stop
 - `needs_attention`: submission was uncertain, the session was replaced, or a
   receipt did not arrive within five minutes. The worker does not resend it.
 - `cancelled`: an operator stopped queue management of the item.
+
+Status includes the source thread, entry, age and recovery guidance. A pending
+handoff older than five minutes has `attention_required: true`; it still retries.
+This flag does not change delivery state or authorize clearing input. Do not
+promise that a review has started while its handoff remains pending.
+
+If input is occupied, tell the user the exact pane and that delivery is blocked.
+Ask them to save or clear the draft in that pane, rather than submitting stale
+instructions. Do not tell them to paste this explanation into the receiving
+agent: doing so can leave another draft in the same input box. Keep the existing
+queued request; after the pane is clear, check for `submitted` or `acknowledged`.
+Never clear another ticket's input or cancel its handoff without inspecting its
+source thread and confirming it is obsolete.
 
 Only one worker holds the workspace lock. Starting again is safe. The detached
 worker survives terminal closure; after a machine reboot, run `start` (or enqueue
