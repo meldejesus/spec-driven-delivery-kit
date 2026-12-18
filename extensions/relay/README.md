@@ -1,7 +1,7 @@
 # Local relay extension
 
 Install with `install/install-to-workspace.sh --target /path/to/workspace --with-relay`
-(or `--all`). The runtime and instructions install to `scripts/relay/`.
+(or `--all`). The runtime and instructions install to `workflow-scripts/relay/`.
 
 See [operator instructions](templates/scripts/relay/README.md).
 

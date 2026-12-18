@@ -7,12 +7,12 @@
 ## Team Setup (one-time)
 
 Install the cleanup extension into a workspace, then run commands from
-`scripts/cleanup/`.
+`workflow-scripts/cleanup/`.
 
 Add a `clean` alias to `~/.zshrc` by running this **from this folder**:
 
 ```bash
-cd /path/to/workspace/scripts/cleanup
+cd /path/to/workspace/workflow-scripts/cleanup
 echo "alias clean='$(pwd)/clean.sh --yes'" >> ~/.zshrc
 source ~/.zshrc
 ```

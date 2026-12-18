@@ -150,8 +150,8 @@ Optional extensions installed with `--all`:
 | Extension | Installs | Purpose |
 |---|---|---|
 | `worklog` | `worklog/`, `.github/skills/worklog/` | Daily log and dashboard for session notes |
-| `cleanup` | `scripts/cleanup/` | Workspace cleanup scripts |
-| `codex` | `scripts/codex/` | Codex MCP helper scripts |
+| `cleanup` | `workflow-scripts/cleanup/` | Workspace cleanup scripts |
+| `codex` | `workflow-scripts/codex/` | Codex MCP helper scripts |
 
 ---
 

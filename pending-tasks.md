@@ -9,6 +9,21 @@ updated: 2026-10-10
 
 ## Priority
 
+### 0. Move workflow-scripts/ inside workflow/ on next install
+
+Currently the kit installs `workflow-scripts/` as a sibling of `workflow/` at the workspace root. The right long-term home is inside `workflow/` itself — `workflow/scripts/` — since these are workflow-support tools, not general workspace utilities.
+
+- [ ] Update `install-to-workspace.sh`: change all three `"$target/workflow-scripts/X"` targets to `"$target/workflow/scripts/X"`
+- [ ] Update usage/help block in the same file
+- [ ] Update INSTALL.md verify section
+- [ ] Update extension READMEs (`extensions/relay/README.md`, `extensions/cleanup/templates/scripts/cleanup/README.md`, `extensions/codex/templates/scripts/codex/README.md`)
+- [ ] Update all `workflow-scripts/relay/relay.py` command references in: `extensions/relay/TESTING.md`, `extensions/relay/templates/scripts/relay/README.md`, `templates/v2/.github/policies/relay.md`, `templates/base/.github/skills/team-kickoff/SKILL.md`
+- [ ] Rename Desktop `workflow-scripts/` → `workflow/scripts/` on existing installs
+
+**Why:** `workflow-scripts/` was renamed from `scripts/` to signal its purpose. The final destination is inside `workflow/` where all workflow-support artifacts live. Deferred because it requires a workspace migration step.
+
+---
+
 ### 1. Specialist panel kit — next steps
 
 Research doc: `docs/research-specialist-panel-architecture.md`

@@ -15,7 +15,7 @@ Append the normal thread entry first, ending with `Next: Writer` or
 `Next: Reviewer`. Then enqueue its exact heading:
 
 ```bash
-python3 scripts/relay/relay.py --workspace /path/to/workspace enqueue \
+python3 workflow-scripts/relay/relay.py --workspace /path/to/workspace enqueue \
   --thread workflow/PROJECT-123/thread.md \
   --entry '## Codex (Writer) — YYYY-MM-DD HH:MM' --role Reviewer
 ```
@@ -40,7 +40,7 @@ changes supersede an older pending handoff.
 The incoming message contains an exact receipt command:
 
 ```bash
-python3 scripts/relay/relay.py --workspace /path/to/workspace ack --id HANDOFF_ID
+python3 workflow-scripts/relay/relay.py --workspace /path/to/workspace ack --id HANDOFF_ID
 ```
 
 Run that command before doing the work. Receipt does not mean completion. Check
@@ -51,10 +51,10 @@ for a handoff ID already handled. Queue any return handoff using the same helper
 ## Status and lifecycle
 
 ```bash
-python3 scripts/relay/relay.py --workspace /path/to/workspace status
-python3 scripts/relay/relay.py --workspace /path/to/workspace status --id HANDOFF_ID
-python3 scripts/relay/relay.py --workspace /path/to/workspace start
-python3 scripts/relay/relay.py --workspace /path/to/workspace stop
+python3 workflow-scripts/relay/relay.py --workspace /path/to/workspace status
+python3 workflow-scripts/relay/relay.py --workspace /path/to/workspace status --id HANDOFF_ID
+python3 workflow-scripts/relay/relay.py --workspace /path/to/workspace start
+python3 workflow-scripts/relay/relay.py --workspace /path/to/workspace stop
 ```
 
 - `pending`: waiting for a safe target/input; retries automatically.
@@ -91,7 +91,7 @@ acknowledged after a receipt timeout. Cancel pending or uncertain work only
 after inspection:
 
 ```bash
-python3 scripts/relay/relay.py --workspace /path/to/workspace cancel --id HANDOFF_ID
+python3 workflow-scripts/relay/relay.py --workspace /path/to/workspace cancel --id HANDOFF_ID
 ```
 
 Cancellation cannot withdraw input already sent. To intentionally replace a
