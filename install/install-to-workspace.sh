@@ -19,6 +19,8 @@ Options:
   --with-relay        Also install the durable local tmux handoff queue.
   --all               Install core files and optional extension templates.
   --github-only       Install only .github/ (safe for Desktop or shared roots).
+  --version v1|v2     Kit version to install. Default: v1 (templates/base).
+                      Use v2 to install from templates/v2 instead.
   --force             Also replace files that differ from the kit but are not in
                       the manifest yet. Each one is backed up first.
   --dry-run           Print actions without changing files.
@@ -35,9 +37,9 @@ Core install paths:
 Optional install paths:
   worklog/
   .github/skills/worklog/
-  scripts/cleanup/
-  scripts/codex/
-  scripts/relay/
+  workflow-scripts/cleanup/
+  workflow-scripts/codex/
+  workflow-scripts/relay/
 
 Manifest:
   .kit-manifest is written to the workspace after each install. On reinstall:
@@ -72,6 +74,7 @@ include_relay="0"
 github_only="0"
 force="0"
 dry_run="0"
+kit_version="v1"
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
@@ -86,6 +89,10 @@ while [ "$#" -gt 0 ]; do
     --github-only)
       github_only="1"
       shift
+      ;;
+    --version)
+      kit_version="${2:-}"
+      shift 2
       ;;
     --with-tools|--all)
       include_worklog="1"
@@ -140,6 +147,15 @@ case "$mode" in
   copy|symlink) ;;
   *)
     echo "Invalid --mode '${mode}'. Use 'copy' or 'symlink'." >&2
+    exit 2
+    ;;
+esac
+
+case "$kit_version" in
+  v1) templates_dir="$kit_root/templates/base" ;;
+  v2) templates_dir="$kit_root/templates/v2" ;;
+  *)
+    echo "Unknown --version: $kit_version. Use v1 or v2." >&2
     exit 2
     ;;
 esac
@@ -403,9 +419,11 @@ echo "Kit root:  $kit_root"
 echo "Target:    $target"
 echo "Mode:      $mode"
 
+echo "Version:   $kit_version ($templates_dir)"
+
 if [ "$github_only" = "1" ]; then
   init_manifest
-  install_dir "$kit_root/templates/base/.github" "$target/.github"
+  install_dir "$templates_dir/.github" "$target/.github"
   remove_retired_files
   write_manifest
   echo "Done (github-only). Skills and prompts installed to: $target/.github"
@@ -414,12 +432,12 @@ fi
 
 init_manifest
 
-install_file "$kit_root/templates/base/AGENTS.md"    "$target/AGENTS.md"
-install_file "$kit_root/templates/base/TAGS.md"      "$target/TAGS.md"
-install_dir  "$kit_root/templates/base/.github"      "$target/.github"
-install_dir  "$kit_root/templates/base/.copilot"     "$target/.copilot"
-install_dir  "$kit_root/templates/base/.claude"      "$target/.claude"
-install_dir  "$kit_root/templates/base/workflow"     "$target/workflow"
+install_file "$templates_dir/AGENTS.md"    "$target/AGENTS.md"
+install_file "$templates_dir/TAGS.md"      "$target/TAGS.md"
+install_dir  "$templates_dir/.github"      "$target/.github"
+install_dir  "$templates_dir/.copilot"     "$target/.copilot"
+install_dir  "$templates_dir/.claude"      "$target/.claude"
+install_dir  "$templates_dir/workflow"     "$target/workflow"
 
 if [ "$include_worklog" = "1" ]; then
   # Paths from the pre-worklog standup extension. Move them to the backup
@@ -432,15 +450,15 @@ if [ "$include_worklog" = "1" ]; then
 fi
 
 if [ "$include_cleanup" = "1" ]; then
-  install_dir "$kit_root/extensions/cleanup/templates/scripts/cleanup" "$target/scripts/cleanup"
+  install_dir "$kit_root/extensions/cleanup/templates/scripts/cleanup" "$target/workflow-scripts/cleanup"
 fi
 
 if [ "$include_codex" = "1" ]; then
-  install_dir "$kit_root/extensions/codex/templates/scripts/codex" "$target/scripts/codex"
+  install_dir "$kit_root/extensions/codex/templates/scripts/codex" "$target/workflow-scripts/codex"
 fi
 
 if [ "$include_relay" = "1" ]; then
-  install_dir "$kit_root/extensions/relay/templates/scripts/relay" "$target/scripts/relay"
+  install_dir "$kit_root/extensions/relay/templates/scripts/relay" "$target/workflow-scripts/relay"
 fi
 
 remove_retired_files

@@ -54,7 +54,7 @@ Either agent may run this skill at the start of their session.
    After appending your entry, enqueue exactly that heading for the next agent:
 
    ```bash
-   python3 <workspace-root>/scripts/relay/relay.py --workspace <workspace-root> enqueue \
+   python3 <workspace-root>/workflow-scripts/relay/relay.py --workspace <workspace-root> enqueue \
      --thread <absolute-output-dir>/thread.md \
      --entry '## <Agent> (<Role>) — <exact timestamp>' --role <Writer|Reviewer>
    ```
@@ -86,7 +86,7 @@ Either agent may run this skill at the start of their session.
    already handled handoff ID or send a separate acknowledgement relay.
 
    ```bash
-   python3 <workspace-root>/scripts/relay/relay.py --workspace <workspace-root> status
+   python3 <workspace-root>/workflow-scripts/relay/relay.py --workspace <workspace-root> status
    ```
 
    `pending` means waiting for safe delivery; `submitted` means accepted/queued

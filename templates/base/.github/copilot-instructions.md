@@ -122,3 +122,19 @@ ternary, loop, `switch` or `catch` costs 1, plus 1 per enclosing block or callba
 - Prefer module-level helpers. In TypeScript, a `function` declaration loses the
   caller's null-check narrowing; use a `const` arrow or pass the value in.
 - Apply to code you write or change only.
+
+## Workflow Engine Design (KIT2-001)
+
+- Stage transitions: pull model only — each stage reads `.active-workflow.md`;
+  no push via send-keys or agent messages.
+- Write guard: read shared state before writing; skip if value already matches.
+- Shared rules: live in PROTOCOL.md / AGENTS.md, not duplicated per prompt.
+- Policy/procedure split: policy files (≤150 lines) separate from stage prompts.
+
+## Relay Handoff (KIT2-003)
+
+- Raw tmux send-keys from stage prompts: forbidden.
+- relay.py with --role Writer|Reviewer: permitted (guarded, receipt-tracked).
+- Mode check: read Mode from thread.md relay config before any relay call.
+- Mode: manual (default) = no relay calls, identical to pre-KIT2-003 behavior.
+- Closeout has no relay block — it ends with Next: User, not Next: Reviewer.

@@ -48,7 +48,7 @@ Read the output. Confirm the paths look right.
 
 `--all` includes optional extensions (worklog, cleanup, Codex helpers, durable relay).
 Use `--with-relay` to install only the relay extension alongside core files.
-The helper installs to `scripts/relay/`; enqueueing a handoff starts its worker. Omit it for core-only.
+The helper installs to `workflow-scripts/relay/`; enqueueing a handoff starts its worker. Omit it for core-only.
 
 ### 4. Verify
 
@@ -56,7 +56,7 @@ The helper installs to `scripts/relay/`; enqueueing a handoff starts its worker.
 ls -la /path/to/workspace/
 ```
 
-You should see `AGENTS.md`, `TAGS.md`, `.github/`, `.copilot/`, `workflow/` — plus `worklog/` and `scripts/` if you passed `--all`.
+You should see `AGENTS.md`, `TAGS.md`, `.github/`, `.copilot/`, `workflow/` — plus `worklog/` and `workflow-scripts/` if you passed `--all`.
 
 ### 5. First ticket
 
