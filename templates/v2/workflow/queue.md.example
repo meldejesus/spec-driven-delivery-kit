@@ -1,0 +1,15 @@
+# Workflow Queue
+#
+# List upcoming ticket IDs one per line. The kit processes them in order,
+# archiving each completed ticket before starting the next contract.
+#
+# Rules:
+#   - Lines starting with # and blank lines are ignored.
+#   - Each entry must have a workflow/<ticket>/pre-context.md before closeout runs.
+#   - Edits to this file take effect at the next closeout, not mid-ticket.
+#   - Remove this file (or leave it empty) to restore normal non-batch behavior.
+#
+# Example:
+# - KIT2-003   # relay.py deprecation
+# - KIT2-004   # H5/H6 alert completion
+# - KIT2-005   # v2 dog-food run

@@ -1,0 +1,48 @@
+# Thread — ${ticket}
+
+Shared communication log for multi-agent work on this ticket.
+Append-only. Each agent reads the entries since its last one before acting; appends one entry when done.
+
+## Roles
+
+The user assigns the agents at the start of the work by filling in the Agent column.
+
+| Role | Agent | Does |
+| --- | --- | --- |
+| Writer | <agent> | Runs contract, plan, implement, approved fixes and closeout; edits code and workflow files. |
+| Reviewer | <agent> | Reviews contract, plan and implementation with `independent-review`, and runs Gate D (`run review`). Appends findings to `thread.md`; never edits code. |
+| User | User | Approves each stage and decides findings outside any configured auto-fix policy. |
+
+## Relay configuration
+
+- Mode: manual
+- Workspace root: <unset>
+- Writer tmux target: <unset>
+- Reviewer tmux target: <unset>
+- Review fix policy: user-selected
+
+See `.github/policies/relay.md` for append-only rule, write guard, and receipt convention.
+
+If your agent name isn't in the table, or the table still shows `<agent>`, write `Question for User:` and stop.
+
+## Rules
+
+- **Read rules once per agent session.** On later relays, read only new thread entries and the task artifacts named there.
+- **Append only.** Use `echo "..." >> thread.md` from the shell. Never open thread.md with an edit tool. Head each entry `## <Agent> (<Role>) — YYYY-MM-DD HH:MM`. Take the time from the clock; never estimate it. User entries head `## User — YYYY-MM-DD HH:MM`. Never edit earlier entries.
+- **Receipt convention.** On joining a session, the Reviewer appends: `## Reviewer acknowledged — YYYY-MM-DD` before reading the full context.
+- **"your turn"** means: read every entry since your last one, do your part, append one entry, stop.
+- **One agent writes at a time.** Append only when the latest entry's `Next:` names your role, or the user says it's your turn.
+- **Writer entry:** what was done, files changed, commit SHA if any, what the Reviewer should check.
+- **Reviewer entry:** numbered findings labeled BLOCKER, SHOULD FIX, or NICE TO HAVE, each with `file:line`. Otherwise "No findings."
+- **End every entry with `Next: <Role> — <what>`.**
+- **At most two review rounds per stage.** Then write `Ready for User` and stop.
+- **Ask, don't guess.** Unclear requirement → write `Question for User:` and stop.
+
+---
+
+## User — ${date}
+
+Ticket: ${ticket}
+Contract at: workflow/${ticket}/prompt.md
+
+Next: Writer — run contract stage
