@@ -9,7 +9,10 @@
 #   - Edits to this file take effect at the next closeout, not mid-ticket.
 #   - Remove this file (or leave it empty) to restore normal non-batch behavior.
 #
-# Example:
+# Active entries (no leading #) are processed in order:
+- KIT2-XXX   # replace with your ticket ID; comment out or delete to skip
+
+# Example commented-out entries (not processed):
 # - KIT2-003   # relay.py deprecation
 # - KIT2-004   # H5/H6 alert completion
 # - KIT2-005   # v2 dog-food run

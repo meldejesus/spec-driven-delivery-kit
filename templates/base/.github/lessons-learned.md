@@ -71,3 +71,23 @@ every run command. Set once at contract time; all stages read it.
 
 Rule: Opt-in session features go in the thread.md relay configuration block.
 Stage prompts read the block; users set it once via --relay-tmux at contract.
+
+## Record Completion Before Archiving in Auto-Advance Flows (KIT2-002)
+
+An auto-advance step that runs after archiving can no longer write to the
+ticket's thread.md or read state fields that point at the current ticket.
+
+Rule: In any auto-advance flow, record completion (thread append, state file
+closeout fields) before moving or archiving the ticket folder. Order: record →
+archive → advance state. Never interleave.
+
+## Enforcement Guards Must Check the Field Live at Execution Time (KIT2-002)
+
+An enforcement guard that checks last_completed_stage == closeout inside
+the closeout prompt will always fire: last_completed_stage equals `review`
+when closeout runs (the review stage writes its own name). The correct field
+is next_stage, written by review as `closeout` to point forward.
+
+Rule: Before writing a guard, trace which stage writes each field and what
+value it holds at the guard's execution point. Check the field that is in
+the correct state at that moment, not the one with the most intuitive name.
