@@ -5,10 +5,10 @@ This repository is the source for an installable spec-driven delivery workflow.
 When editing this repo:
 
 - Keep the installed workspace contract stable:
-  - `templates/base/AGENTS.md`
-  - `templates/base/.github/`
-  - `templates/base/.copilot/`
-  - `templates/base/workflow/`
+  - `templates/v2/AGENTS.md`
+  - `templates/v2/.github/`
+  - `templates/v2/.copilot/`
+  - `templates/v2/workflow/`
 - Do not put live ticket artifacts, worklog history, credentials, raw exports, or
   internal project details into the reusable base template.
 - Put optional workflow tooling under `extensions/`.

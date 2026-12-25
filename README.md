@@ -165,7 +165,8 @@ workspace/
 ## Kit Source Layout
 
 ```
-templates/base/     Core files installed into a workspace.
+templates/v2/       Core files installed into a workspace (default).
+templates/v1/       Legacy v1 files (kept for reference).
 extensions/         Optional extensions (worklog, cleanup, codex).
 install/            Installer scripts and INSTALL.md.
 docs/               Kit documentation and style guides.

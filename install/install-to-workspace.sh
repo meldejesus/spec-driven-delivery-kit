@@ -19,8 +19,8 @@ Options:
   --with-relay        Also install the durable local tmux handoff queue.
   --all               Install core files and optional extension templates.
   --github-only       Install only .github/ (safe for Desktop or shared roots).
-  --version v1|v2     Kit version to install. Default: v1 (templates/base).
-                      Use v2 to install from templates/v2 instead.
+  --version v1|v2     Kit version to install. Default: v2 (templates/v2).
+                      Use --version v1 for the legacy version (templates/v1).
   --force             Also replace files that differ from the kit but are not in
                       the manifest yet. Each one is backed up first.
   --dry-run           Print actions without changing files.
@@ -32,7 +32,7 @@ Core install paths:
   .github/
   .copilot/
   .claude/            Claude Code slash commands (/contract, /plan, /implement, /workflow-review)
-  workflow/           copied from templates/base/workflow/
+  workflow/           copied from templates/v2/workflow/
 
 Optional install paths:
   worklog/
@@ -74,7 +74,7 @@ include_relay="0"
 github_only="0"
 force="0"
 dry_run="0"
-kit_version="v1"
+kit_version="v2"
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
@@ -152,7 +152,7 @@ case "$mode" in
 esac
 
 case "$kit_version" in
-  v1) templates_dir="$kit_root/templates/base" ;;
+  v1) templates_dir="$kit_root/templates/v1" ;;
   v2) templates_dir="$kit_root/templates/v2" ;;
   *)
     echo "Unknown --version: $kit_version. Use v1 or v2." >&2

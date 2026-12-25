@@ -10,7 +10,7 @@ The source repository is organized for maintenance and eventual public sharing:
 ```text
 docs/
 install/
-templates/base/
+templates/v2/
 extensions/
 examples/
 ```
@@ -33,11 +33,11 @@ Agents read files relative to the active workspace. They do not automatically
 look inside a sibling kit repository.
 
 The installer bridges those two shapes by copying or symlinking files from
-`templates/base/` and selected `extensions/` into the target workspace.
+`templates/v2/` and selected `extensions/` into the target workspace.
 
 ## Core
 
-`templates/base/` contains the minimum workflow files:
+`templates/v2/` contains the minimum workflow files:
 
 - `AGENTS.md`
 - `.github/agents/`
