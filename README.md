@@ -44,6 +44,33 @@ Run these from your workspace root after install. Each command loads the right a
 | `run spike-investigate` | Executes the spike research. |
 | `run spike-review` | Finalizes and summarizes spike findings. |
 
+### Multi-agent companion
+
+Runs a second agent alongside your session — a reviewer-counselor you can consult at any point, not just at formal gates. Uses the file-watcher runner; no tmux, no Enter required.
+
+| Command | What it does |
+|---|---|
+| `companion` | Attaches to the active ticket's `thread.md`. Writer and Reviewer exchange automatically whenever one appends `Next: Reviewer` or `Next: Writer`. |
+| `companion --solo` | Standalone session with no active ticket. Good for thinking through problems or getting a second opinion outside the pipeline. |
+
+**Setup (once per workspace):**
+```bash
+cp extensions/agent-runner/agents.yml.example agents.yml
+# edit agents.yml — set reviewer command to claude, codex, or any CLI
+```
+
+**Run:**
+```bash
+extensions/agent-runner/companion          # active ticket
+extensions/agent-runner/companion --solo   # standalone
+```
+
+To consult the companion mid-task, end any thread entry with `Next: Reviewer — <your question>`. The companion responds automatically and hands back with `Next: Writer`.
+
+See `extensions/agent-runner/README.md` for full configuration including cross-vendor pairs (Claude Writer + Codex Reviewer).
+
+---
+
 ### Optional mid-stage skills
 
 These are not part of the required pipeline but can be invoked between stages.

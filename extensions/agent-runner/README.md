@@ -1,7 +1,20 @@
-# Agent Runner
+# Agent Runner + Companion
+
+**Quick start:** `extensions/agent-runner/companion`
 
 Watches `thread.md` for changes and invokes the correct agent CLI automatically.
 Replaces the tmux send-keys relay — no Enter, no TUI state issues, no pane coordination.
+
+## Companion command
+
+```bash
+extensions/agent-runner/companion          # attach to active workflow thread
+extensions/agent-runner/companion --solo   # standalone session, no ticket needed
+```
+
+The companion attaches to `thread.md` and routes automatically between Writer and Reviewer whenever either appends a `Next:` line. Stop it with Ctrl-C or append `Next: User` to thread.md.
+
+---
 
 ## Install
 

@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+#
+# companion — start the agent runner for the active workflow or standalone
+#
+# Usage:
+#   companion              attach to the active workflow's thread.md
+#   companion --solo       standalone session (no active ticket needed)
+#   companion --help       show this help
+#
+# Setup (once per workspace):
+#   cp extensions/agent-runner/agents.yml.example agents.yml
+#   # edit agents.yml to set reviewer command (claude, codex, etc.)
+
+set -e
+
+WORKSPACE="$(pwd)"
+RUNNER="$(dirname "$0")/runner.py"
+CONFIG="$WORKSPACE/agents.yml"
+SOLO=false
+
+for arg in "$@"; do
+  case "$arg" in
+    --solo) SOLO=true ;;
+    --help|-h)
+      sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'
+      exit 0
+      ;;
+  esac
+done
+
+# Check Python
+if ! command -v python3 &>/dev/null; then
+  echo "Error: python3 not found on PATH." && exit 1
+fi
+
+# Check runner
+if [ ! -f "$RUNNER" ]; then
+  echo "Error: runner.py not found at $RUNNER" && exit 1
+fi
+
+# Check agents.yml
+if [ ! -f "$CONFIG" ]; then
+  echo "Error: agents.yml not found at $CONFIG"
+  echo "Run: cp extensions/agent-runner/agents.yml.example agents.yml"
+  echo "Then edit agents.yml to configure your writer/reviewer commands."
+  exit 1
+fi
+
+# Resolve thread.md
+if [ "$SOLO" = true ]; then
+  THREAD_DIR="$WORKSPACE/workflow/companion"
+  THREAD="$THREAD_DIR/thread.md"
+  mkdir -p "$THREAD_DIR"
+  if [ ! -f "$THREAD" ]; then
+    cat > "$THREAD" << 'EOF'
+# Companion Thread
+
+A standalone consultation session — no active ticket.
+Use this to think through problems, get second opinions, or explore ideas.
+
+## User
+
+Describe what you want to work through.
+
+Next: Writer — begin
+EOF
+    echo "[Companion] Created new session at $THREAD"
+  else
+    echo "[Companion] Resuming session at $THREAD"
+  fi
+else
+  ACTIVE="$WORKSPACE/workflow/.active-workflow.md"
+  if [ ! -f "$ACTIVE" ]; then
+    echo "Error: no active workflow found at $ACTIVE"
+    echo "Run 'companion --solo' for a standalone session, or start a ticket first."
+    exit 1
+  fi
+  OUTPUT_DIR=$(grep '^output_dir:' "$ACTIVE" | awk '{print $2}' | tr -d '"')
+  if [ -z "$OUTPUT_DIR" ]; then
+    echo "Error: could not read output_dir from $ACTIVE" && exit 1
+  fi
+  THREAD="$WORKSPACE/$OUTPUT_DIR/thread.md"
+  if [ ! -f "$THREAD" ]; then
+    echo "Error: thread.md not found at $THREAD" && exit 1
+  fi
+  TICKET=$(grep '^ticket:' "$ACTIVE" | awk '{print $2}' | tr -d '"')
+  echo "[Companion] Attaching to $TICKET — $THREAD"
+fi
+
+python3 "$RUNNER" --workspace "$WORKSPACE" --thread "$THREAD"
