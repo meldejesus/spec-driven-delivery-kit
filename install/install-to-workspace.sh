@@ -35,7 +35,7 @@ Core install paths:
   workflow/           copied from templates/v2/workflow/
 
 Optional install paths:
-  worklog/
+  workflow/log/
   .github/skills/worklog/
   workflow-scripts/cleanup/
   workflow-scripts/codex/
@@ -54,7 +54,7 @@ Manifest:
     Files that differ are skipped, or backed up and replaced with --force.
 
 Seed files:
-  worklog/ (except worklog/scripts/), .github/lessons-learned.md,
+  workflow/log/ (except workflow/log/scripts/), .github/lessons-learned.md,
   workflow/index.md, workflow/README.md, workflow/future-tickets/, and
   workflow/misc/ are copied only when missing. They hold your own content, so
   the installer never updates, replaces, or removes them.
@@ -260,8 +260,8 @@ write_manifest() {
 # never retired.
 is_seed_path() {
   case "$1" in
-    worklog/scripts/*) return 1 ;;
-    worklog/*) return 0 ;;
+    workflow/log/scripts/*) return 1 ;;
+    workflow/log/*) return 0 ;;
     .github/lessons-learned.md) return 0 ;;
     workflow/index.md|workflow/README.md) return 0 ;;
     workflow/future-tickets/*|workflow/misc/*) return 0 ;;
@@ -445,7 +445,7 @@ if [ "$include_worklog" = "1" ]; then
   for legacy in standup scripts/standup-sync scripts/worklog-sync .github/skills/standup; do
     retire_legacy_path "$legacy"
   done
-  install_dir "$kit_root/extensions/worklog/templates/worklog"               "$target/worklog"
+  install_dir "$kit_root/extensions/worklog/templates/worklog"               "$target/workflow/log"
   # The worklog skill itself ships with the base kit in .github/skills/worklog/.
 fi
 

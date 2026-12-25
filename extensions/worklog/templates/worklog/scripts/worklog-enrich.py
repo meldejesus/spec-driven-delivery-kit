@@ -30,9 +30,9 @@ from datetime import datetime, timedelta
 from typing import Optional
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.path.join(SCRIPT_DIR, "..", ".."))
-DASHBOARD_PATH = os.path.join(ROOT, "worklog", "dashboard.md")
-DAILY_LOG_PATH = os.path.join(ROOT, "worklog", "daily-log.md")
+ROOT = os.path.abspath(os.path.join(SCRIPT_DIR, "..", "..", ".."))
+DASHBOARD_PATH = os.path.join(ROOT, "workflow", "log", "dashboard.md")
+DAILY_LOG_PATH = os.path.join(ROOT, "workflow", "log", "daily-log.md")
 DAILY_LOG_MARKER = "# 📋 Daily Log"
 TODO_MARKER = "### To Do"
 IN_PROGRESS_MARKER = "### In Progress"

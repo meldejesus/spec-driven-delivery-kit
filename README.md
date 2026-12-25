@@ -155,6 +155,8 @@ workspace/
       test.md             Evidence log (PASS/FAIL per task)
       index.md            Ticket summary and artifact index
     .active-workflow.md   Recovery anchor — current stage and ticket
+    .archive/             Closed tickets (moved here at closeout)
+    log/                  Daily log and dashboard (worklog extension)
     TAGS.md               Workflow-level tag reference
 ```
 
@@ -177,7 +179,7 @@ Optional extensions installed with `--all`:
 
 | Extension | Installs | Purpose |
 |---|---|---|
-| `worklog` | `worklog/`, `.github/skills/worklog/` | Daily log and dashboard for session notes |
+| `worklog` | `workflow/log/`, `.github/skills/worklog/` | Daily log and dashboard for session notes |
 | `cleanup` | `workflow-scripts/cleanup/` | Workspace cleanup scripts |
 | `codex` | `workflow-scripts/codex/` | Codex MCP helper scripts |
 
@@ -221,10 +223,12 @@ Keep reusable workflow machinery separate from private work history.
 ```
 spec-driven-delivery-kit/          Reusable kit source (this repo).
 spec-driven-delivery-overlay/      Project/team-specific instructions.
-workflow-archive-private/          Real ticket artifacts and worklog history.
+workspace/workflow/.archive/       Closed tickets (inside the workspace, not a separate repo).
 ```
 
-Do not publish real Jira tickets, private worklog history, raw logs, credentials, or internal URLs in a public kit.
+Keep real Jira ticket content, private worklog history, raw logs, credentials, and internal URLs out of any public kit or overlay.
+
+> If you need a private off-workspace backup, mirror `workflow/.archive/` and `workflow/log/` to a private archive directory.
 
 ---
 

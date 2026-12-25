@@ -18,7 +18,7 @@ ROOT = next(
     (parent for parent in SCRIPT_PATH.parents if (parent / "workflow").is_dir()),
     SCRIPT_PATH.parents[2],
 )
-SEARCH_ROOTS = (ROOT / "workflow", ROOT / "workflow-archive-private" / "workflow")
+SEARCH_ROOTS = (ROOT / "workflow", ROOT / "workflow" / ".archive")
 TICKET_DIR = re.compile(r"^(OSMS|NOJIRA)-[A-Za-z0-9-]+$", re.IGNORECASE)
 
 

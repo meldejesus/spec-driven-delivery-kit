@@ -66,12 +66,15 @@ Install them with:
 
 ## Private Material
 
-Live ticket outputs and logs should live in private archives, not in the public
-base template:
+Live ticket outputs and logs live inside `workflow/` — not in separate sibling
+directories:
 
 ```text
-workflow-archive-private/
-  workflow/tickets/
-  workflow/refinement/
-  worklog/daily-log.md
+workspace/workflow/
+  PROJECT-123/          Active ticket artifacts
+  .archive/             Closed tickets (moved here at closeout)
+  log/                  Daily log and dashboard (worklog extension)
 ```
+
+If you need an off-workspace private backup, mirror `workflow/.archive/` and
+`workflow/log/` to a private directory outside the workspace.

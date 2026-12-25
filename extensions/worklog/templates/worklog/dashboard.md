@@ -1,6 +1,6 @@
 # Worklog Dashboard
 
-> Sync check: `./worklog/scripts/worklog-sync.sh`
+> Sync check: `./workflow/log/scripts/worklog-sync.sh`
 > Last updated: YYYY-MM-DD
 >
 > Use `[PROJECT-123]` for ticket work and `[TODO]` for non-ticket work.

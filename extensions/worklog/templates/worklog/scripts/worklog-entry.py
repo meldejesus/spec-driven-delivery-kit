@@ -12,8 +12,8 @@ import os
 from datetime import datetime
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.path.join(SCRIPT_DIR, "..", ".."))
-DAILY_LOG_PATH = os.path.join(ROOT, "worklog", "daily-log.md")
+ROOT = os.path.abspath(os.path.join(SCRIPT_DIR, "..", "..", ".."))
+DAILY_LOG_PATH = os.path.join(ROOT, "workflow", "log", "daily-log.md")
 DAILY_LOG_MARKER = "# 📋 Daily Log"
 COMMENT_LINE = "<!-- Auto-updated by git hooks. Newest first. -->"
 

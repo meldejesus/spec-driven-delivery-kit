@@ -55,16 +55,16 @@ exists and `.active-workflow.md` still points at `<ticket>`:
 
 ## 3d. Archive completed ticket
 
-**Idempotency check (AC-09):** If `<workspace-root>/workflow-archive/<ticket>/`
+**Idempotency check (AC-09):** If `<workspace-root>/workflow/.archive/<ticket>/`
 already exists AND `workflow/<ticket>/` is absent, the archive step completed in
 a prior interrupted run — skip the `mv` and proceed to 3e.
 
 Otherwise:
 
-1. If `workflow-archive/` does not exist, create it:
-   - macOS: `mkdir -m $(stat -f "%p" workflow/ | tail -c 4) <workspace-root>/workflow-archive`
-   - Linux: `mkdir -m $(stat -c "%a" workflow/) <workspace-root>/workflow-archive`
-2. Run: `mv workflow/<ticket>/ <workspace-root>/workflow-archive/<ticket>/`
+1. If `workflow/.archive/` does not exist, create it:
+   - macOS: `mkdir -m $(stat -f "%p" workflow/ | tail -c 4) <workspace-root>/workflow/.archive`
+   - Linux: `mkdir -m $(stat -c "%a" workflow/) <workspace-root>/workflow/.archive`
+2. Run: `mv workflow/<ticket>/ <workspace-root>/workflow/.archive/<ticket>/`
 3. If `mv` exits non-zero: surface the full error and both paths. Leave source
    folder intact. Leave queue entry intact. Track failure count (see §3g).
    Abort to End State.
@@ -95,7 +95,7 @@ Provide the exact content above for manual recovery. Track failure count (§3g).
 Log the transition (required — Observability NFR):
 
 ```
-[Queue] Completed: <ticket> → archived to <workspace-root>/workflow-archive/<ticket>/
+[Queue] Completed: <ticket> → archived to <workspace-root>/workflow/.archive/<ticket>/
 [Queue] Next: <next>
 [Queue] Timestamp: <ISO8601>
 ```

@@ -9,9 +9,9 @@ set -euo pipefail
 #   WORKLOG_GIT_AUTHOR_PATTERN='your.name|your.email'
 
 script_dir="$(cd "$(dirname "$0")" && pwd)"
-root="$(cd "$script_dir/../.." && pwd)"
-dashboard="$root/worklog/dashboard.md"
-daily_log="$root/worklog/daily-log.md"
+root="$(cd "$script_dir/../../.." && pwd)"
+dashboard="$root/workflow/log/dashboard.md"
+daily_log="$root/workflow/log/daily-log.md"
 repo="${WORKLOG_REPO_PATH:-$root}"
 ticket_pattern="${WORKLOG_TICKET_PATTERN:-[A-Z][A-Z0-9]+-[0-9]+}"
 author_pattern="${WORKLOG_GIT_AUTHOR_PATTERN:-}"
@@ -21,7 +21,7 @@ report_only=0
 if [ "${1:-}" = "--report-only" ]; then
   report_only=1
 elif [ -n "${1:-}" ]; then
-  echo "Usage: ./worklog/scripts/worklog-sync.sh [--report-only]" >&2
+  echo "Usage: ./workflow/log/scripts/worklog-sync.sh [--report-only]" >&2
   exit 2
 fi
 
