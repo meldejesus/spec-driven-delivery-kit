@@ -7,6 +7,7 @@ tools: [agent, search, read, write, github, atlassian/atlassian-mcp-server/*]
 infer: false
 target: vscode
 auto-read:
+  - workflow/BACKLOG.md
   - workflow/${ticket}/pre-context.md
   - .github/lessons-learned.md
   - .github/policies/relay.md

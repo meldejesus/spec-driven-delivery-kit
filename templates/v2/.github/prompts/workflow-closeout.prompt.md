@@ -5,6 +5,7 @@ agent: Architect
 tools: [read, write, edit, search, agent]
 auto-read:
   - workflow/.active-workflow.md
+  - workflow/BACKLOG.md
   - workflow/${ticket}/handoff.md
   - workflow/${ticket}/test.md
   - workflow/${ticket}/pull-request.md
@@ -88,6 +89,11 @@ updated_by: workflow-closeout
 Stage: Closeout complete.
 Lessons extracted: [N]. Promotions proposed: [Y/N].
 Next: User — push branch, open PR, run sonar
+```
+
+**Backlog handoff:** Append to `## Handoff` in `workflow/BACKLOG.md` (newest first):
+```
+<ISO8601-date>  <ticket>  closeout  Lessons: [N]. Push branch + PR when ready.
 ```
 
 Announce: "Stage Complete: Closeout (Gate E)."

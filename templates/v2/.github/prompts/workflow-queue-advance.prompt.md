@@ -2,7 +2,7 @@
 #
 # Included by workflow-closeout.prompt.md after the Promotion approval gate.
 # Queue logic runs only inside the closeout prompt. Reading or writing
-# queue.md from any other stage is a bug.
+# BACKLOG.md from any other stage is a bug.
 
 **Enforcement guard (AC-07, R-05):** Read `next_stage` from
 `workflow/.active-workflow.md`. If it does not equal `closeout`, skip this
@@ -10,8 +10,8 @@ entire Stage 3 and proceed to End State.
 
 ## 3a. Check for queue
 
-Check whether `workflow/queue.md` exists and contains at least one valid entry
-(non-comment, non-blank line). If not:
+Check whether `workflow/BACKLOG.md` exists and its `## Queue` section contains
+at least one valid entry (non-comment, non-blank line). If not:
 
 ```
 Queue empty. Pipeline complete.
@@ -21,17 +21,21 @@ Proceed to End State. Do not start a new ticket.
 
 ## 3b. Read and validate next entry
 
-Read the first valid entry from `workflow/queue.md`. Call it `<next>`.
+Read the first valid entry from the `## Queue` section of `workflow/BACKLOG.md`.
+Entry format: `- TICKET  STAGE  Description`
 
-**Pre-context check (AC-05):** Check whether `workflow/<next>/pre-context.md`
-exists. If missing:
+Parse: `<next>` (ticket ID), `<next_stage>` (stage, default `contract`),
+description (informational only).
+
+**Pre-context check (AC-05):** If `<next_stage>` is `contract`, check whether
+`workflow/<next>/pre-context.md` exists. If missing:
 
 ```
 [Queue] ERROR: workflow/<next>/pre-context.md not found.
 Create this file with a description of the work, then re-run closeout.
 ```
 
-Leave the queue entry intact. Proceed to End State without starting a contract.
+Leave the queue entry intact. Proceed to End State without starting the next stage.
 
 ## 3c. Complete Gate E for current ticket
 
@@ -71,9 +75,9 @@ Otherwise:
 
 ## 3e. Pop queue entry
 
-Remove the first valid entry from `workflow/queue.md`. Preserve all header
-comments and remaining entries. If write fails: track failure count (§3g).
-Surface error. Abort to End State.
+Remove the first valid entry from the `## Queue` section of `workflow/BACKLOG.md`.
+Preserve all other sections, comments, and entries. If write fails: track failure
+count (§3g). Surface error. Abort to End State.
 
 ## 3f. Update state and log
 
@@ -83,20 +87,27 @@ Write to `workflow/.active-workflow.md`:
 ticket: <next>
 output_dir: workflow/<next>
 last_completed_stage: ""
-next_stage: contract
-available_next_commands: "run contract"
+next_stage: <next_stage>
+available_next_commands: "run <next_stage>"
 source: local-file
 updated_by: workflow-closeout-queue
 ```
 
+Append to `## Handoff` in `workflow/BACKLOG.md` (newest first, under the header):
+
+```
+<ISO8601-date>  <ticket> → .archive  <next> queued at <next_stage>
+```
+
 If write fails: warn the user the archive is complete but state is inconsistent.
-Provide the exact content above for manual recovery. Track failure count (§3g).
+Provide the exact `.active-workflow.md` content above for manual recovery.
+Track failure count (§3g).
 
 Log the transition (required — Observability NFR):
 
 ```
 [Queue] Completed: <ticket> → archived to <workspace-root>/workflow/.archive/<ticket>/
-[Queue] Next: <next>
+[Queue] Next: <next> at <next_stage>
 [Queue] Timestamp: <ISO8601>
 ```
 
@@ -106,17 +117,16 @@ If any single step (3d, 3e, or 3f) has failed three consecutive times:
 
 1. Stop and surface all three error messages.
 2. Restore pre-attempt state:
-   - Re-add `<next>` as the first entry in `workflow/queue.md` if it was removed.
+   - Re-add `<next>` as the first entry in `## Queue` in `workflow/BACKLOG.md` if removed.
    - Revert `workflow/.active-workflow.md` to `last_completed_stage: closeout`.
-3. Display: `To retry manually: run contract ticket=<next>`
+3. Display: `To retry manually: run <next_stage> ticket=<next>`
 4. Stop. Require explicit user approval before attempting a fourth time.
 
 **Mid-sequence partial failure** (3d succeeded, 3f failed): warn the user that
 the archive is complete but the active workflow state is inconsistent. Provide
 the exact `.active-workflow.md` content from §3f for manual recovery.
 
-## 3h. Auto-start next contract (AC-04)
+## 3h. Auto-start next stage (AC-04)
 
-After §3f completes successfully, load and follow
-`workflow-contract.prompt.md` for `ticket=<next>`. Do not stop first; proceed
-directly into the contract stage for the next ticket.
+After §3f completes successfully, load and follow the prompt for
+`<next_stage>` for `ticket=<next>`. Do not stop first; proceed directly.
