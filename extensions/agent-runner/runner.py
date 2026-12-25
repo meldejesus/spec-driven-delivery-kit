@@ -123,24 +123,35 @@ def append_to_thread(thread_path: Path, content: str):
 
 def invoke_agent(role: str, agent_cfg: dict, prompt: str) -> tuple[bool, str]:
     """
-    Invoke the agent CLI. Returns (success, output).
+    Invoke the agent CLI, streaming output to terminal in real time.
+    Returns (success, full_output).
     Command pattern: <command> [args...] "<prompt>"
     """
     cmd = [agent_cfg["command"]] + agent_cfg.get("args", []) + [prompt]
+    print(f"\n{'─' * 60}")
+    print(f"[{role.upper()}]")
+    print(f"{'─' * 60}")
     try:
-        result = subprocess.run(
+        proc = subprocess.Popen(
             cmd,
-            capture_output=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
             text=True,
-            timeout=300,
         )
-        if result.returncode != 0:
-            error = result.stderr.strip() or result.stdout.strip() or "(no output)"
-            return False, f"[Runner] {role} CLI exited {result.returncode}:\n{error}"
-        return True, result.stdout.strip()
+        lines = []
+        for line in proc.stdout:
+            print(line, end="", flush=True)
+            lines.append(line)
+        proc.wait(timeout=300)
+        print(f"\n{'─' * 60}\n")
+        if proc.returncode != 0:
+            error = proc.stderr.read().strip() or "(no output)"
+            return False, f"[Runner] {role} CLI exited {proc.returncode}:\n{error}"
+        return True, "".join(lines).strip()
     except FileNotFoundError:
         return False, f"[Runner] Command not found: {agent_cfg['command']}"
     except subprocess.TimeoutExpired:
+        proc.kill()
         return False, f"[Runner] {role} CLI timed out after 300s."
 
 
