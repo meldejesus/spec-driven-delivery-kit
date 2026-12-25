@@ -1,0 +1,33 @@
+# Agent Runner Configuration
+#
+# Copy this file to agents.yml in your workspace root (or pass --config path/to/agents.yml).
+# API keys are NOT stored here — use the CLI's normal auth (e.g. ANTHROPIC_API_KEY env var).
+
+# How many consecutive turns to allow before stopping (prevents infinite loops).
+max_turns: 20
+
+# Context lines: how many lines from the end of thread.md to include in each prompt.
+context_lines: 100
+
+writer:
+  # CLI command to invoke for Writer turns.
+  command: claude
+  # Arguments passed before the prompt. The prompt is appended as the final argument.
+  args: ["--print"]
+  # Optional: override model for this agent.
+  # model: claude-sonnet-4-6
+
+reviewer:
+  command: claude
+  args: ["--print"]
+  # Cross-vendor example — swap reviewer to Codex/GPT-4:
+  # command: codex
+  # args: ["-p"]
+  # model: gpt-4o
+
+# Supported command patterns:
+#
+#   claude --print "<prompt>"          Claude Code CLI (headless)
+#   codex -p "<prompt>"                OpenAI Codex CLI
+#   aider --message "<prompt>"         Aider (requires --no-auto-commits)
+#   llm "<prompt>"                     Simon Willison's llm CLI (any model)
