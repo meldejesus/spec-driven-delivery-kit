@@ -102,10 +102,13 @@ def read_context(thread_path: Path, context_lines: int) -> str:
 def build_prompt(role: str, context: str, thread_path: Path) -> str:
     return (
         f"You are the {role} in a spec-driven delivery workflow.\n"
-        f"The shared thread is at {thread_path}.\n"
-        f"Read the following recent thread entries, do your part, "
-        f"then append one entry to thread.md using shell append only "
-        f"(echo '...' >> {thread_path}). End your entry with 'Next: <Role> — <what>'.\n\n"
+        f"Read the recent thread entries below and do your part.\n"
+        f"Return ONLY your thread entry as plain text — do not write any files.\n"
+        f"The runner will append your response to thread.md automatically.\n"
+        f"Format your entry as:\n"
+        f"## {role} — YYYY-MM-DD HH:MM\n\n"
+        f"<your findings or response>\n\n"
+        f"Next: <Role> — <what>\n\n"
         f"--- Recent thread entries ---\n{context}\n--- End of thread entries ---"
     )
 
