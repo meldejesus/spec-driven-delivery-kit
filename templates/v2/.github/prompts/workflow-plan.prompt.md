@@ -102,8 +102,8 @@ available_next_commands: "run implement"
 updated_by: workflow-plan
 ```
 
-Update `workflow/.active-workflow.md` pointer: `active_ticket: <ticket>` and
-`state_file: workflow/<ticket>/.state.md`.
+Update `workflow/.active-workflow.md` pointer: `active_ticket: <ticket>`,
+`state_file: workflow/<ticket>/.state.md`, `updated_at: <ISO8601>`.
 
 **Thread append (non-solo only):** Append to `workflow/<ticket>/thread.md`:
 ```

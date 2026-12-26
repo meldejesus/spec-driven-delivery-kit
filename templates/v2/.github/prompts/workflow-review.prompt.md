@@ -98,7 +98,7 @@ updated_by: workflow-review
 ```
 
 Update `workflow/.active-workflow.md` pointer: `active_ticket: <ticket>`,
-`state_file: workflow/<ticket>/.state.md`.
+`state_file: workflow/<ticket>/.state.md`, `updated_at: <ISO8601>`.
 
 **Thread append:** Append to `workflow/<ticket>/thread.md`:
 ```

@@ -263,7 +263,7 @@ is_seed_path() {
     workflow/log/scripts/*) return 1 ;;
     workflow/log/*) return 0 ;;
     .github/lessons-learned.md) return 0 ;;
-    workflow/index.md|workflow/README.md|workflow/BACKLOG.md|workflow/.sessions.md) return 0 ;;
+    workflow/index.md|workflow/README.md|workflow/BACKLOG.md|workflow/.sessions.md|workflow/.active-workflow.md) return 0 ;;
     workflow/future-tickets/*|workflow/misc/*) return 0 ;;
     AGENTS.md) return 0 ;;
   esac

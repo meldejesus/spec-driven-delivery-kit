@@ -91,7 +91,7 @@ updated_by: workflow-closeout
 ```
 
 Update `workflow/.active-workflow.md` pointer: `active_ticket: <ticket>`,
-`state_file: workflow/<ticket>/.state.md`.
+`state_file: workflow/<ticket>/.state.md`, `updated_at: <ISO8601>`.
 
 **Session deregister:** Remove this ticket's line from `workflow/.sessions.md`.
 

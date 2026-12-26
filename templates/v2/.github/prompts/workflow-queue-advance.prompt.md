@@ -81,16 +81,12 @@ count (§3g). Surface error. Abort to End State.
 
 ## 3f. Update state and log
 
-Write to `workflow/.active-workflow.md`:
+Update `workflow/.active-workflow.md` as pointer only:
 
 ```
-ticket: <next>
-output_dir: workflow/<next>
-last_completed_stage: ""
-next_stage: <next_stage>
-available_next_commands: "run <next_stage>"
-source: local-file
-updated_by: workflow-closeout-queue
+active_ticket: <next>
+state_file: workflow/<next>/.state.md
+updated_at: <ISO8601>
 ```
 
 Append to `## Handoff` in `workflow/BACKLOG.md` (newest first, under the header):
@@ -100,7 +96,7 @@ Append to `## Handoff` in `workflow/BACKLOG.md` (newest first, under the header)
 ```
 
 If write fails: warn the user the archive is complete but state is inconsistent.
-Provide the exact `.active-workflow.md` content above for manual recovery.
+Provide the exact `.active-workflow.md` pointer content above for manual recovery.
 Track failure count (§3g).
 
 Log the transition (required — Observability NFR):
@@ -118,7 +114,7 @@ If any single step (3d, 3e, or 3f) has failed three consecutive times:
 1. Stop and surface all three error messages.
 2. Restore pre-attempt state:
    - Re-add `<next>` as the first entry in `## Queue` in `workflow/BACKLOG.md` if removed.
-   - Revert `workflow/.active-workflow.md` to `last_completed_stage: closeout`.
+   - Revert `workflow/<ticket>/.state.md` to `last_completed_stage: closeout`.
 3. Display: `To retry manually: run <next_stage> ticket=<next>`
 4. Stop. Require explicit user approval before attempting a fourth time.
 
