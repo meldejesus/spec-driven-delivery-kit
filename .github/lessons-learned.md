@@ -32,3 +32,34 @@ Files that hold live session or user content (`active-workflow.md`,
 Kit-managed files are overwritten on reinstall — destructive for state files.
 
 *Source: KIT2-006*
+
+---
+
+## File-system events over TUI keystrokes for inter-agent signalling
+
+`tmux send-keys` cannot reliably submit input to a TUI. Use watchdog file-system
+events instead: agents append to a shared file, a runner watches for changes
+and invokes the next agent CLI as a subprocess. No Enter, no pane state.
+
+*Source: KIT2-010*
+
+---
+
+## Prefer subprocess over SDK for vendor-agnostic agent invocation
+
+Running `claude --print` or `codex -p` as a subprocess requires no SDK
+integration, handles auth automatically, and makes cross-vendor swaps a
+config-only change. Use subprocess when the goal is invoking an agent CLI,
+not when you need fine-grained API control.
+
+*Source: KIT2-010*
+
+---
+
+## Agents return text; runners handle file writes
+
+When invoking an agent via CLI subprocess, do not ask the agent to write files.
+Agents may be sandboxed to their own workspace. Instead, ask the agent to
+return plain text, and have the calling process append to the target file.
+
+*Source: KIT2-010*
