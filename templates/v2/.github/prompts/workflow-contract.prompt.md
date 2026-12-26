@@ -16,8 +16,15 @@ auto-read:
 
 # Stage Entry Check
 
-Read `workflow/.active-workflow.md`. If `next_stage` does not equal `contract`,
-stop and report: "Active workflow shows next_stage: <value>. Run `run <value>` instead."
+If `ticket` input is provided and `workflow/<ticket>/.state.md` exists: read it
+and check `next_stage`. If `next_stage` does not equal `contract`, stop and
+report: "workflow/<ticket>/.state.md shows next_stage: <value>. Run `run <value>
+ticket=<ticket>` instead."
+
+Otherwise (no ticket yet or no .state.md): read `workflow/.active-workflow.md`.
+If `active_ticket` is set, derive ticket from it. If `next_stage` does not equal
+`contract`, stop and report: "Active workflow shows next_stage: <value>. Run
+`run <value>` instead."
 
 # Inputs
 
@@ -71,6 +78,26 @@ Rules:
 - Writer tmux target: <writer>
 - Reviewer tmux target: <reviewer>
 ```
+
+# 1.6 Session Registration
+
+After `${output_dir}` and `${ticket}` are resolved, before any research:
+
+1. Read `workflow/.sessions.md` if it exists. For each entry matching `${ticket}`:
+   - **Different path, entry < 24h old, path exists:** warn user and require `y` to continue.
+   - **Same or different path, entry > 24h old, OR path no longer exists:** remove stale
+     entry silently, log: `[Sessions] Removed stale entry for <ticket> (started <timestamp>).`
+2. Append to `workflow/.sessions.md`: `<ticket>  <cwd>  <ISO8601>`
+3. Write `workflow/<ticket>/.state.md`:
+   ```
+   ticket: <ticket>
+   ticket_url: <ticket_url>
+   output_dir: <output_dir>
+   last_completed_stage: ""
+   next_stage: contract
+   source: <source>
+   updated_by: workflow-contract
+   ```
 
 # 2. Research & Discovery
 
@@ -131,13 +158,27 @@ Write to `${output_dir}/handoff.md`: strategic intent (Why), relevant references
 
 # 6. Stage Completion
 
-**Write guard:** Before writing `.active-workflow.md`, read `last_completed_stage`. If it already equals `contract`, skip the write. Otherwise write:
+**Write guard:** Read `workflow/<ticket>/.state.md`. If `last_completed_stage`
+already equals `contract`, skip the write. Otherwise write to
+`workflow/<ticket>/.state.md`:
 
 ```
+ticket: <ticket>
+ticket_url: <ticket_url>
+output_dir: <output_dir>
 last_completed_stage: contract
 next_stage: plan
 available_next_commands: "run plan"
+source: <source>
 updated_by: workflow-contract
+```
+
+Update `workflow/.active-workflow.md` as pointer only:
+
+```
+active_ticket: <ticket>
+state_file: workflow/<ticket>/.state.md
+updated_at: <ISO8601>
 ```
 
 **Thread append (non-solo only):** Append to `workflow/<ticket>/thread.md` using `echo`:

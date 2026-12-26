@@ -5,6 +5,7 @@ agent: Plan-Agent
 infer: false
 target: vscode
 auto-read:
+  - workflow/${ticket}/.state.md
   - workflow/.active-workflow.md
   - workflow/${ticket}/prompt.md
   - workflow/${ticket}/pre-context.md
@@ -14,8 +15,12 @@ tools: [read, write, search, atlassian/atlassian-mcp-server/*]
 
 # Stage Entry Check
 
-Read `workflow/.active-workflow.md`. If `next_stage` does not equal `plan`,
-stop and report: "Active workflow shows next_stage: <value>. Run `run <value>` instead."
+If `ticket` input is provided: read `workflow/<ticket>/.state.md` if it exists;
+fall back to `workflow/.active-workflow.md`. Check `next_stage == plan`. If not,
+stop and report: "workflow/<ticket>/.state.md shows next_stage: <value>."
+
+If no `ticket` provided: read `workflow/.active-workflow.md`. Derive ticket from
+`active_ticket` field. Check `next_stage == plan` from the ticket's `.state.md`.
 
 # Inputs
 
@@ -25,7 +30,9 @@ stop and report: "Active workflow shows next_stage: <value>. Run `run <value>` i
 
 # 0. Normalize Inputs
 
-1. **Active workflow fallback:** If `ticket` or `output_dir` omitted, read from `workflow/.active-workflow.md`.
+1. **Active workflow fallback:** If `ticket` or `output_dir` omitted, read from
+   `workflow/.active-workflow.md` (`active_ticket` field), then from
+   `workflow/<ticket>/.state.md`.
 2. **Short ID or URL:** expand to full URL; derive `output_dir` from ticket ID if not provided.
 3. **Context files and inline context:** read and treat as authoritative alongside the contract.
 
@@ -85,7 +92,8 @@ Perf-Gate: [Y|N] — <reason>
 
 # 6. Stage Completion
 
-**Write guard:** Read `last_completed_stage`. If already `plan`, skip the write. Otherwise write to `workflow/.active-workflow.md`:
+**Write guard:** Read `last_completed_stage` from `workflow/<ticket>/.state.md`.
+If already `plan`, skip the write. Otherwise write to `workflow/<ticket>/.state.md`:
 
 ```
 last_completed_stage: plan
@@ -93,6 +101,9 @@ next_stage: implement
 available_next_commands: "run implement"
 updated_by: workflow-plan
 ```
+
+Update `workflow/.active-workflow.md` pointer: `active_ticket: <ticket>` and
+`state_file: workflow/<ticket>/.state.md`.
 
 **Thread append (non-solo only):** Append to `workflow/<ticket>/thread.md`:
 ```

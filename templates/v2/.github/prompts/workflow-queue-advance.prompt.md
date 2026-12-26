@@ -128,5 +128,16 @@ the exact `.active-workflow.md` content from §3f for manual recovery.
 
 ## 3h. Auto-start next stage (AC-04)
 
-After §3f completes successfully, load and follow the prompt for
-`<next_stage>` for `ticket=<next>`. Do not stop first; proceed directly.
+Write `workflow/<next>/.state.md`:
+```
+ticket: <next>
+output_dir: workflow/<next>
+last_completed_stage: ""
+next_stage: <next_stage>
+available_next_commands: "run <next_stage>"
+source: local-file
+updated_by: workflow-closeout-queue
+```
+
+Then load and follow the prompt for `<next_stage>` for `ticket=<next>`.
+Do not stop first; proceed directly.

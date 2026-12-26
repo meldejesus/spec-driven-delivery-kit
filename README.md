@@ -154,9 +154,13 @@ workspace/
       handoff.md          Per-task journal (success, friction, state)
       test.md             Evidence log (PASS/FAIL per task)
       index.md            Ticket summary and artifact index
-    .active-workflow.md   Recovery anchor — current stage and ticket
+    .active-workflow.md   Pointer to most recently touched ticket's .state.md
+    .sessions.md          Running session registry (conflict detection)
+    BACKLOG.md            Work inventory: in-progress, queue, ideas, handoffs
     .archive/             Closed tickets (moved here at closeout)
     log/                  Daily log and dashboard (worklog extension)
+    PROJECT-123/
+      .state.md           Per-ticket stage state (replaces global .active-workflow.md slot)
     TAGS.md               Workflow-level tag reference
 ```
 

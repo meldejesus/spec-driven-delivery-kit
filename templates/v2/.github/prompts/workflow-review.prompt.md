@@ -4,6 +4,7 @@ description: Run Gate D review for a ticket using contract, plan, evidence, and 
 tools: [read, agent, write, terminal, search]
 agent: Reviewer
 auto-read:
+  - workflow/${ticket}/.state.md
   - workflow/.active-workflow.md
   - workflow/${ticket}/prompt.md
   - workflow/${ticket}/plan.md
@@ -20,8 +21,13 @@ as the first action before anything else.
 
 # Stage Entry Check
 
-Read `workflow/.active-workflow.md`. If `next_stage` does not equal `review`,
-stop and report: "Active workflow shows next_stage: <value>. Run `run <value>` instead."
+If `ticket` provided: read `workflow/<ticket>/.state.md` if exists; fall back
+to `.active-workflow.md`. Check `next_stage == review`.
+
+If no `ticket`: read `workflow/.active-workflow.md` → `active_ticket` → read
+that ticket's `.state.md`. Check `next_stage == review`.
+
+Report mismatch: "workflow/<ticket>/.state.md shows next_stage: <value>."
 
 # Inputs
 
@@ -31,7 +37,7 @@ stop and report: "Active workflow shows next_stage: <value>. Run `run <value>` i
 
 # 0. Resolve Inputs
 
-Read from `workflow/.active-workflow.md` for omitted values. Read context files and inline context. Read the last 40 lines of `${output_dir}/handoff.md` and `${output_dir}/test.md` (use `offset`).
+Read from `workflow/<ticket>/.state.md` (fallback: `workflow/.active-workflow.md`) for omitted values. Read context files and inline context. Read the last 40 lines of `${output_dir}/handoff.md` and `${output_dir}/test.md` (use `offset`).
 
 # Context to Load
 
@@ -81,7 +87,8 @@ See `.github/policies/stage-gates.md` for Gate D conditions. Additionally:
 
 # End State
 
-**Write guard:** Read `last_completed_stage`. If already `review`, skip the write. Otherwise write to `workflow/.active-workflow.md`:
+**Write guard:** Read `last_completed_stage` from `workflow/<ticket>/.state.md`.
+If already `review`, skip. Otherwise write to `workflow/<ticket>/.state.md`:
 
 ```
 last_completed_stage: review
@@ -89,6 +96,9 @@ next_stage: closeout
 available_next_commands: "run closeout"
 updated_by: workflow-review
 ```
+
+Update `workflow/.active-workflow.md` pointer: `active_ticket: <ticket>`,
+`state_file: workflow/<ticket>/.state.md`.
 
 **Thread append:** Append to `workflow/<ticket>/thread.md`:
 ```

@@ -4,6 +4,7 @@ description: Post-review closeout: write the education overview, extract promoti
 agent: Architect
 tools: [read, write, edit, search, agent]
 auto-read:
+  - workflow/${ticket}/.state.md
   - workflow/.active-workflow.md
   - workflow/BACKLOG.md
   - workflow/${ticket}/handoff.md
@@ -14,8 +15,13 @@ auto-read:
 
 # Stage Entry Check
 
-Read `workflow/.active-workflow.md`. If `next_stage` does not equal `closeout`,
-stop and report: "Active workflow shows next_stage: <value>. Run `run <value>` instead."
+If `ticket` provided: read `workflow/<ticket>/.state.md` if exists; fall back to
+`.active-workflow.md`. Check `next_stage == closeout`.
+
+If no `ticket`: read `workflow/.active-workflow.md` → `active_ticket` → read
+that ticket's `.state.md`. Check `next_stage == closeout`.
+
+Report mismatch: "workflow/<ticket>/.state.md shows next_stage: <value>."
 
 # Inputs
 
@@ -74,7 +80,8 @@ Write to `${output_dir}/lessons-learned.md`:
 
 # End State
 
-**Write guard:** Read `last_completed_stage`. If already `closeout`, skip the write. Otherwise write to `workflow/.active-workflow.md`:
+**Write guard:** Read `last_completed_stage` from `workflow/<ticket>/.state.md`.
+If already `closeout`, skip. Otherwise write to `workflow/<ticket>/.state.md`:
 
 ```
 last_completed_stage: closeout
@@ -82,6 +89,11 @@ next_stage: push-pr
 available_next_commands: "push branch → open PR → run sonar pr_number=<N>"
 updated_by: workflow-closeout
 ```
+
+Update `workflow/.active-workflow.md` pointer: `active_ticket: <ticket>`,
+`state_file: workflow/<ticket>/.state.md`.
+
+**Session deregister:** Remove this ticket's line from `workflow/.sessions.md`.
 
 **Thread append:** Append to `workflow/<ticket>/thread.md`:
 ```

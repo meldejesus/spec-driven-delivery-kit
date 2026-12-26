@@ -4,6 +4,7 @@ description: Run the implementation phase. Executes plan.md tasks, validates fin
 tools: [read, write, edit, terminal, search, agent]
 agent: Implementer
 auto-read:
+  - workflow/${ticket}/.state.md
   - workflow/.active-workflow.md
   - workflow/${ticket}/prompt.md
   - workflow/${ticket}/plan.md
@@ -12,8 +13,13 @@ auto-read:
 
 # Stage Entry Check
 
-Read `workflow/.active-workflow.md`. If `next_stage` does not equal `implement`,
-stop and report: "Active workflow shows next_stage: <value>. Run `run <value>` instead."
+If `ticket` provided: read `workflow/<ticket>/.state.md` if exists; fall back to
+`.active-workflow.md`. Check `next_stage == implement`.
+
+If no `ticket`: read `workflow/.active-workflow.md` → `active_ticket` → read
+that ticket's `.state.md`. Check `next_stage == implement`.
+
+Report mismatch: "workflow/<ticket>/.state.md shows next_stage: <value>."
 
 # Inputs
 
@@ -24,7 +30,7 @@ stop and report: "Active workflow shows next_stage: <value>. Run `run <value>` i
 
 # 0. Resolve Inputs
 
-Read from `workflow/.active-workflow.md` for any omitted values. Read `context` files and inline context if provided. Read the last 40 lines of `${output_dir}/handoff.md` (use `offset`) unless investigating a prior decision.
+Read from `workflow/<ticket>/.state.md` (fallback: `workflow/.active-workflow.md`) for any omitted values. Read `context` files and inline context if provided. Read the last 40 lines of `${output_dir}/handoff.md` (use `offset`) unless investigating a prior decision.
 
 # Context to Load
 
@@ -77,7 +83,8 @@ If no test ran: `N/A — no test artifact for this task`
 
 When all tasks are `[x]` and final build has a PASS entry:
 
-**Write guard:** Read `last_completed_stage`. If already `implement`, skip the write. Otherwise write to `workflow/.active-workflow.md`:
+**Write guard:** Read `last_completed_stage` from `workflow/<ticket>/.state.md`.
+If already `implement`, skip. Otherwise write to `workflow/<ticket>/.state.md`:
 
 ```
 last_completed_stage: implement
@@ -85,6 +92,9 @@ next_stage: review
 available_next_commands: "run review"
 updated_by: workflow-implement
 ```
+
+Update `workflow/.active-workflow.md` pointer: `active_ticket: <ticket>`,
+`state_file: workflow/<ticket>/.state.md`.
 
 **Thread append (non-solo only):** Append to `workflow/<ticket>/thread.md`:
 ```
